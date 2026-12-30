@@ -1,0 +1,23 @@
+deck: ee.foundations
+items:
+  - id: ee/ohm
+    tier: 1
+    mode: auto
+    prompt: "Ohm's law — state it."
+    answer: "V = I*R | V = IR | V=IR"
+  - id: ee/power
+    tier: 1
+    mode: auto
+    prompt: "Electrical power in terms of voltage and current."
+    answer: "P = V*I | P = VI"
+  - id: ee/kvl
+    tier: 1
+    mode: self
+    prompt: "Kirchhoff's Voltage Law — state it precisely."
+    answer: "The algebraic sum of all voltages around any closed loop is zero."
+  - id: ee/divider
+    tier: 2
+    mode: self
+    prompt: "Why is Vout = Vin * R2 / (R1 + R2) for a resistive divider?"
+    answer: "Same series current I = Vin/(R1+R2) by Ohm's law (series = KVL), then Vout = I*R2 by Ohm's law; substitute."
+    prereqs: [ee/ohm, ee/kvl]

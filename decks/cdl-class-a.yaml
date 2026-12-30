@@ -1,0 +1,63 @@
+deck: cdl.class-a
+items:
+  - id: cdl/class-a
+    tier: 1
+    mode: auto
+    prompt: "Class A CDL — what combination of vehicles does it authorize?"
+    answer: "GCWR 26,001 lb or more with a towed unit GVWR over 10,000 lb | GCWR >= 26001 and towed GVWR > 10000 | combination 26,001 lb or more including towed unit over 10,000 lb"
+
+  - id: cdl/air-buildup
+    tier: 1
+    mode: auto
+    prompt: "Dual air brakes: pressure must build from 85 to 100 psi within ___ (engine at operating rpm)."
+    answer: "45 seconds | 45s | 45 sec | 45"
+
+  - id: cdl/air-leak-applied
+    tier: 1
+    mode: auto
+    prompt: "Applied air-brake leak test: maximum loss per minute — single vehicle / combination vehicle?"
+    answer: "3 psi single, 4 psi combination | 3 single 4 combination | 3 psi / 4 psi"
+
+  - id: cdl/spring-brakes
+    tier: 1
+    mode: auto
+    prompt: "Spring brakes must come on automatically when air pressure falls to ___ psi (manufacturer spec)."
+    answer: "20 to 45 | 20-45 | 20 45"
+
+  - id: cdl/axle-limits
+    tier: 1
+    mode: auto
+    prompt: "Federal maximum weight: single axle ___ lb, tandem axle ___ lb."
+    answer: "20,000 single 34,000 tandem | 20000 34000 | 20,000 / 34,000"
+
+  - id: cdl/hos-driving
+    tier: 1
+    mode: auto
+    prompt: "Hours of Service: maximum driving time after 10 consecutive hours off duty?"
+    answer: "11 hours | 11h | eleven hours | 11"
+
+  - id: cdl/warning-devices
+    tier: 1
+    mode: auto
+    prompt: "Minimum number of reflective triangles you must carry?"
+    answer: "3 | three | 3 triangles"
+
+  - id: cdl/tie-downs
+    tier: 1
+    mode: auto
+    prompt: "Unblocked 27 ft article: minimum tie-downs under 49 CFR 393.110?"
+    answer: "4 | four | 4 tie-downs"
+
+  - id: cdl/off-tracking
+    tier: 2
+    mode: self
+    prompt: "Why does a combination vehicle off-track, and what is the correct right-turn technique?"
+    answer: "Rear wheels track inside the front wheels' path (worse with long wheelbase). Right turn: stay right, keep the rear wheels close to the curb, swing wide as you complete the turn — not at the start, or a driver may try to pass on your right. Check both mirrors."
+    prereqs: [cdl/class-a]
+
+  - id: cdl/bridge-formula
+    tier: 2
+    mode: self
+    prompt: "Why can't a 5-axle tractor-semitrailer exceed 80,000 lb on the Interstate even when its axle groups could carry more?"
+    answer: "The federal gross cap on the Interstate System is 80,000 lb. The bridge formula also limits weight by axle count and spacing, so individual axle limits don't override the gross cap."
+    prereqs: [cdl/axle-limits]

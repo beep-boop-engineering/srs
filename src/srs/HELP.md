@@ -31,6 +31,7 @@ Status: new (never seen, due now) · learning · solid (foundation passed the ga
 | `srs add --prompt P --answer A [--tier T] [--mode M] [--prereq ID]...` | add one item (M = self or auto) |
 | `srs study [--deck D] [--tier T] [--limit N] [--all] [--cram] [--unlock-all]` | run a recall session; `--cram` ignores due dates; `--unlock-all` includes locked concepts |
 | `srs decks` | decks with item, foundation, concept, due, solid, locked counts |
+| `srs web [--port 8765] [--no-browser]` | local web UI at http://127.0.0.1:8765 (Ctrl+C stops it) |
 | `srs list` / `srs stats` / `srs explain <id>` / `srs help [topic]` | inspect |
 
 `--db <path>` comes before the subcommand.

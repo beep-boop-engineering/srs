@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>srs — study</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b24;--line:#2a3140;--fg:#e7eaf0;--dim:#8791a5;--acc:#57a7ff;--ok:#45c07c;--warn:#e3b341;--bad:#f06565}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:15px;margin:0 12px 0 0;color:var(--acc);letter-spacing:.5px}
+select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+select:hover,button:hover{border-color:var(--acc)}
+label.tog{color:var(--dim);display:flex;gap:6px;align-items:center;cursor:pointer}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(760px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 26px}
+.meta{color:var(--dim);font-size:12px;display:flex;gap:10px;margin-bottom:10px;min-height:20px}
+.tag{padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.prompt{font-size:17px;white-space:pre-wrap;margin:6px 0 18px}
+#answer{width:100%;font:inherit;color:var(--fg);background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none}
+#answer:focus{border-color:var(--acc)}
+.verdict{margin-top:14px}
+.verdict.ok{color:var(--ok)}.verdict.warn{color:var(--warn)}.verdict.bad{color:var(--bad)}.verdict.dim{color:var(--dim)}
+.answer{margin-top:8px;padding:10px 12px;border-left:3px solid var(--acc);background:#0b0e13;border-radius:0 6px 6px 0;color:var(--fg)}
+.grades{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.grades button{flex:1;padding:10px;min-width:110px}
+footer{display:flex;gap:18px;padding:10px 20px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>srs</h1>
+  <select id="deck"></select>
+  <label class="tog"><input type="checkbox" id="cram"> cram</label>
+  <label class="tog"><input type="checkbox" id="unlock"> unlock-all</label>
+  <button id="reload">new session</button>
+</header>
+<main>
+  <section class="card">
+    <div class="meta" id="meta"></div>
+    <div class="prompt" id="prompt">loading…</div>
+    <input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="recall…">
+    <div class="verdict" id="verdict"></div>
+    <div id="actions"></div>
+  </section>
+</main>
+<footer>
+  <span id="stat-decks"></span>
+  <span id="stat-session"></span>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const T = { again: 0, hard: 0, good: 0, easy: 0 };
+const S = { queue: [], i: 0, restate: {}, response: "", busy: false, gen: 0, timer: 0 };
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const api = (path, body) => fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined)
+  .then((r) => r.json())
+  .catch((e) => ({ error: String(e) }));
+
+function setVerdict(text, cls) {
+  const el = $("verdict");
+  el.className = "verdict" + (cls ? " " + cls : "");
+  el.textContent = text || "";
+}
+
+function footer() {
+  const total = T.again + T.hard + T.good + T.easy;
+  $("stat-session").textContent = `${S.i}/${S.queue.length} · reviewed ${total} · again ${T.again} · good ${T.good}`;
+}
+
+async function overview() {
+  const o = await api("/api/overview");
+  if (o.error) { setVerdict("overview: " + o.error, "bad"); return; }
+  const sel = $("deck");
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">all decks</option>' + o.decks.map((d) => `<option value="${esc(d.deck)}">${esc(d.deck)} (${d.items})</option>`).join("");
+  sel.value = prev;
+  if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  $("stat-decks").textContent = `${o.stats.items} items · ${o.stats.due} due · ${o.stats.studied} studied`;
+}
+
+async function session() {
+  S.gen += 1;
+  const gen = S.gen;
+  clearTimeout(S.timer);
+  const q = new URLSearchParams({ limit: "20" });
+  if ($("deck").value) q.set("deck", $("deck").value);
+  if ($("cram").checked) q.set("cram", "1");
+  if ($("unlock").checked) q.set("unlock", "1");
+  const data = await api("/api/queue?" + q);
+  if (gen !== S.gen) return;
+  $("actions").innerHTML = "";
+  $("answer").value = "";
+  if (data.error) { $("prompt").textContent = "queue error"; setVerdict(data.error, "bad"); $("answer").disabled = true; return; }
+  S.queue = data.queue; S.i = 0; S.restate = {};
+  for (const k in T) T[k] = 0;
+  if (!S.queue.length) {
+    $("meta").innerHTML = "";
+    $("prompt").textContent = data.locked ? `nothing due — ${data.locked} concept(s) locked` : "nothing due";
+    setVerdict("", "");
+    $("answer").disabled = true;
+    footer();
+    return;
+  }
+  $("answer").disabled = false;
+  show();
+}
+
+function show() {
+  if (S.i >= S.queue.length) return summary();
+  const it = S.queue[S.i];
+  S.response = "";
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("actions").innerHTML = "";
+  $("meta").innerHTML = `<span class="tag">${esc(it.deck)}</span><span class="tag">${it.tier === 1 ? "foundation" : "concept"}</span><span class="tag">${esc(it.mode)}</span><span class="tag">${it.seen ? "S=" + it.stability + "d" : "new"}</span>`;
+  $("prompt").textContent = it.prompt;
+  setVerdict("", "");
+  footer();
+  $("answer").focus();
+}
+
+function summary() {
+  $("meta").innerHTML = "";
+  $("prompt").textContent = "session complete";
+  $("actions").innerHTML = "";
+  $("answer").value = "";
+  $("answer").disabled = true;
+  setVerdict(`reviewed ${S.i} · again ${T.again} · hard ${T.hard} · good ${T.good} · easy ${T.easy}`, "ok");
+  footer();
+}
+
+async function recall() {
+  if (S.busy || S.i >= S.queue.length) return;
+  const it = S.queue[S.i];
+  const text = $("answer").value.trim();
+  if (!text) { setVerdict("type your recall, or ? to concede", "dim"); return; }
+  S.busy = true;
+  const gen = S.gen;
+  try {
+    const r = await api("/api/review", { id: it.id, response: text });
+    if (gen !== S.gen) return;
+    if (r.error) { setVerdict(r.error, "bad"); return; }
+    S.response = text;
+    if (r.done) { finish(r); return; }
+    $("answer").disabled = true;
+    setVerdict(r.verdict, r.suggestion === "good" ? "ok" : r.suggestion === "hard" ? "warn" : "bad");
+    const ans = document.createElement("div");
+    ans.className = "answer";
+    ans.textContent = r.answer;
+    $("verdict").appendChild(ans);
+    const box = document.createElement("div");
+    box.className = "grades";
+    for (const g of ["again", "hard", "good", "easy"]) {
+      const b = document.createElement("button");
+      b.textContent = `${g} (${r.options[g]})`;
+      b.onclick = () => grade(g);
+      box.appendChild(b);
+    }
+    $("actions").innerHTML = "";
+    $("actions").appendChild(box);
+  } finally { S.busy = false; }
+}
+
+async function grade(g) {
+  if (S.busy || S.i >= S.queue.length || !S.response) return;
+  S.busy = true;
+  const gen = S.gen;
+  try {
+    const it = S.queue[S.i];
+    const r = await api("/api/review", { id: it.id, response: S.response, grade: g });
+    if (gen !== S.gen) return;
+    if (r.error) { setVerdict(r.error, "bad"); return; }
+    finish(r);
+  } finally { S.busy = false; }
+}
+
+function finish(r) {
+  const it = S.queue[S.i];
+  T[r.grade] = (T[r.grade] || 0) + 1;
+  const cls = r.grade === "good" || r.grade === "easy" ? "ok" : r.grade === "hard" ? "warn" : "bad";
+  if (r.grade === "good" || r.grade === "easy") setVerdict(r.grade, cls);
+  else setVerdict(`${r.grade} — ${r.answer}`, cls);
+  if (r.requeue) {
+    const n = (S.restate[it.id] || 0) + 1;
+    S.restate[it.id] = n;
+    it.seen = true;
+    it.stability = r.stability;
+    if (n <= 2) S.queue.push(it);
+  }
+  S.i++;
+  $("actions").innerHTML = "";
+  $("answer").disabled = true;
+  footer();
+  S.timer = setTimeout(show, 900);
+}
+
+$("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") recall(); });
+$("reload").onclick = async () => { await overview(); await session(); };
+$("deck").onchange = session;
+$("cram").onchange = session;
+$("unlock").onchange = session;
+
+(async () => { await overview(); await session(); })();
+</script>
+</body>
+</html>

@@ -351,6 +351,12 @@ def cmd_explain(args: argparse.Namespace) -> int:
 
 # --- entry point --------------------------------------------------------
 
+def cmd_web(args: argparse.Namespace) -> int:
+    from .web.server import serve
+
+    return serve(args.db, port=args.port, open_browser=not args.no_browser)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="srs", description="Spaced repetition. Foundations first, concepts second.")
     parser.add_argument("--db", help="database path (default: $SRS_HOME/srs.db or ~/.srs/srs.db)")
@@ -401,6 +407,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("decks", help="list decks with item counts")
     p.set_defaults(func=cmd_decks)
+
+    p = sub.add_parser("web", help="open the local web UI in your browser")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-browser", action="store_true")
+    p.set_defaults(func=cmd_web)
     return parser
 
 

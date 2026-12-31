@@ -4,7 +4,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from ..domain.models import Grade, Item, Mode, State, Tier, iso, parse_dt
+from ..domain.models import Grade, Item, Mode, State, Tier, iso, parse_dt, utcnow
 
 MIGRATIONS: list[tuple[int, str]] = [
     (
@@ -41,6 +41,15 @@ MIGRATIONS: list[tuple[int, str]] = [
             auto      INTEGER NOT NULL DEFAULT 0
         );
         CREATE INDEX idx_reviews_item ON reviews(item_id);
+        """,
+    ),
+    (
+        2,
+        """
+        CREATE TABLE decks (
+            name    TEXT PRIMARY KEY,
+            created TEXT NOT NULL
+        );
         """,
     ),
 ]
@@ -154,6 +163,35 @@ class Store:
 
     def count(self) -> int:
         return int(self.conn.execute("SELECT COUNT(*) FROM items").fetchone()[0])
+
+    # --- decks ----------------------------------------------------------
+
+    def create_deck(self, name: str) -> None:
+        self.conn.execute("INSERT OR IGNORE INTO decks (name, created) VALUES (?, ?)", (name, iso(utcnow())))
+        self.conn.commit()
+
+    def deck_names(self) -> list[str]:
+        rows = self.conn.execute("SELECT name FROM decks ORDER BY name").fetchall()
+        return [r["name"] for r in rows]
+
+    def delete_item(self, item_id: str) -> bool:
+        if self.conn.execute("SELECT 1 FROM items WHERE id = ?", (item_id,)).fetchone() is None:
+            return False
+        self.conn.execute("DELETE FROM reviews WHERE item_id = ?", (item_id,))
+        self.conn.execute("DELETE FROM prereqs WHERE item_id = ? OR prereq_id = ?", (item_id, item_id))
+        self.conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+        self.conn.commit()
+        return True
+
+    def delete_deck(self, deck: str) -> int:
+        ids = [r["id"] for r in self.conn.execute("SELECT id FROM items WHERE deck = ?", (deck,)).fetchall()]
+        for item_id in ids:
+            self.conn.execute("DELETE FROM reviews WHERE item_id = ?", (item_id,))
+            self.conn.execute("DELETE FROM prereqs WHERE item_id = ? OR prereq_id = ?", (item_id, item_id))
+        self.conn.execute("DELETE FROM items WHERE deck = ?", (deck,))
+        self.conn.execute("DELETE FROM decks WHERE name = ?", (deck,))
+        self.conn.commit()
+        return len(ids)
 
     # --- reviews --------------------------------------------------------
 

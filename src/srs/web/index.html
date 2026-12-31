@@ -5,24 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>srs · study</title>
 <style>
-:root{--bg:#0b0e14;--bg2:#111624;--panel:#151b2b;--panel2:#1b2233;--line:#252d44;--fg:#e8ecf6;--dim:#8a94ad;--acc:#7aa2ff;--acc2:#5b7dff;--ok:#4cc38a;--warn:#e5b567;--bad:#ef6f6f;--radius:14px}
+:root{--bg:#0b0e14;--panel:#151b2b;--panel2:#1b2233;--line:#252d44;--fg:#e8ecf6;--dim:#8a94ad;--acc:#7aa2ff;--acc2:#5b7dff;--ok:#4cc38a;--warn:#e5b567;--bad:#ef6f6f;--radius:14px}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#1a2340 0%,var(--bg) 60%);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 .topbar{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(17,22,36,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .brand{font-weight:700;font-size:18px;letter-spacing:.5px;color:var(--acc)}
+.tabs{display:flex;gap:4px}
+.tab{background:transparent;color:var(--dim);border:1px solid transparent;border-radius:10px;padding:7px 12px}
+.tab.on{color:var(--fg);background:var(--panel);border-color:var(--line)}
 .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}
 .field{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}
 select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;transition:border-color .15s,background .15s}
 select:hover,button:hover{border-color:var(--acc)}
 button.primary{background:linear-gradient(180deg,var(--acc),var(--acc2));border-color:transparent;color:#0b0e14;font-weight:600}
 button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
 button.ghost{background:transparent;color:var(--dim)}
 button.ghost:hover{color:var(--fg)}
+button.danger{color:var(--bad)!important}
 .tog{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;cursor:pointer;user-select:none}
 .tog input{accent-color:var(--acc)}
 main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 18px}
 .card{width:min(720px,100%);background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.panel{width:min(860px,100%);background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.hidden{display:none!important}
 .cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
@@ -44,13 +51,46 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 
 .grade .gi{font-size:12px;color:var(--dim)}
 .grade.again:hover{border-color:var(--bad)}.grade.hard:hover{border-color:var(--warn)}
 .grade.good:hover{border-color:var(--ok)}.grade.easy:hover{border-color:var(--acc)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mhead h2{margin:0;font-size:17px}
+.mcontrols{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mitems{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mtext{min-width:0}
+.mprompt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.mmeta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.macts{display:flex;gap:6px;flex-shrink:0}
+.empty{color:var(--dim);padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.dlg{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--fg);padding:22px 24px;width:min(520px,92vw);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.dlg.wide{width:min(640px,94vw)}
+.dlg::backdrop{background:rgba(4,7,12,.65)}
+.dlg h2{margin:0 0 14px;font-size:17px}
+.field2{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--dim)}
+.field2 input,.field2 textarea,.field2 select{font:inherit;font-size:14px;color:var(--fg);background:#0c101b;border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;width:100%}
+.field2 textarea{resize:vertical}
+.field2 input:focus,.field2 textarea:focus,.field2 select:focus{border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlgrow{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:4px 0 0}
+.cftext{white-space:pre-wrap;color:var(--fg);margin:0 0 6px;font-size:14px}
+.wlist{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}
+.wdeck{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;text-align:left}
+.wdue{font-size:12px;color:var(--dim)}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:140px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pchk{display:flex;gap:8px;align-items:flex-start;color:var(--fg);font-size:13px}
+.pchk input{margin-top:3px}
+.dimword{color:var(--dim);font-size:13px}
 footer{display:flex;justify-content:space-between;gap:16px;padding:12px 22px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;flex-wrap:wrap}
-@media (max-width:560px){.prompt{font-size:18px}.card{padding:18px}}
+@media (max-width:560px){.prompt{font-size:18px}.card,.panel{padding:18px}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">srs</div>
+  <nav class="tabs">
+    <button id="tab-study" class="tab on">Study</button>
+    <button id="tab-manage" class="tab">Manage</button>
+  </nav>
   <div class="controls">
     <label class="field"><span>Deck</span><select id="deck"></select></label>
     <label class="tog" title="Study cards even when they aren't ready for review yet"><input type="checkbox" id="cram"><span>Practice all</span></label>
@@ -59,27 +99,101 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:12px 22px;bor
   </div>
 </header>
 <main>
-  <section class="card">
+  <section class="card" id="view-study">
     <div class="cardtop">
       <div class="chips" id="chips"></div>
       <div class="count" id="count"></div>
     </div>
     <div class="progress"><div id="fill"></div></div>
-    <div class="prompt" id="prompt">Loading…</div>
+    <div class="prompt" id="prompt">Pick a deck to start.</div>
     <input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="Type the answer from memory…" aria-label="Your answer" disabled>
     <div class="actions" id="actions"></div>
     <div class="feedback" id="feedback"></div>
     <div class="reveal" id="reveal"></div>
+  </section>
+
+  <section class="panel hidden" id="view-manage">
+    <div class="mhead">
+      <h2>Your decks</h2>
+      <div class="mcontrols">
+        <select id="mdeck"></select>
+        <button id="mstudy" class="ghost">Study this deck</button>
+        <button id="madd" class="primary">Add card</button>
+        <button id="mnewdeck" class="ghost">New deck</button>
+        <button id="mdeldeck" class="ghost danger">Delete deck</button>
+      </div>
+    </div>
+    <p class="err" id="m-err"></p>
+    <div class="mitems" id="mitems"></div>
   </section>
 </main>
 <footer>
   <span id="stat-decks"></span>
   <span id="stat-session"></span>
 </footer>
+
+<dialog id="dlg-welcome" class="dlg">
+  <h2>What would you like to study?</h2>
+  <div class="wlist" id="welcome-list"></div>
+  <div class="dlgrow">
+    <button id="welcome-new" class="primary">New deck</button>
+    <button id="welcome-close" class="ghost">Close</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-newdeck" class="dlg">
+  <h2>New deck</h2>
+  <label class="field2"><span>Deck name</span><input id="nd-name" type="text" maxlength="40" placeholder="e.g. CDL Air Brakes"></label>
+  <p class="err" id="nd-err"></p>
+  <div class="dlgrow">
+    <button id="nd-create" class="primary">Create deck</button>
+    <button id="nd-cancel" class="ghost">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-item" class="dlg wide">
+  <h2 id="it-title">Add card</h2>
+  <input type="hidden" id="it-id">
+  <label class="field2"><span>Prompt (the question)</span><textarea id="it-prompt" rows="2"></textarea></label>
+  <label class="field2"><span>Answer</span><textarea id="it-answer" rows="3"></textarea></label>
+  <div class="two">
+    <label class="field2"><span>Type</span>
+      <select id="it-tier">
+        <option value="1">Foundation — a single fact</option>
+        <option value="2">Concept — built on foundations</option>
+      </select>
+    </label>
+    <label class="field2"><span>Checking</span>
+      <select id="it-mode">
+        <option value="self">I'll judge my own answer</option>
+        <option value="auto">Check my typed answer automatically</option>
+      </select>
+    </label>
+  </div>
+  <div class="field2" id="it-prereq-wrap">
+    <span>Unlocks after these foundations are solid</span>
+    <div id="it-prereqs" class="plist"></div>
+  </div>
+  <p class="err" id="it-err"></p>
+  <div class="dlgrow">
+    <button id="it-save" class="primary">Save card</button>
+    <button id="it-cancel" class="ghost">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-confirm" class="dlg">
+  <h2 id="cf-title">Delete?</h2>
+  <p id="cf-text" class="cftext"></p>
+  <div class="dlgrow">
+    <button id="cf-ok" class="primary danger">Delete</button>
+    <button id="cf-cancel" class="ghost">Cancel</button>
+  </div>
+</dialog>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const T = { again: 0, hard: 0, good: 0, easy: 0 };
-const S = { queue: [], i: 0, restate: {}, response: "", busy: false, gen: 0, timer: 0, awaiting: false };
+const S = { queue: [], i: 0, restate: {}, response: "", busy: false, gen: 0, timer: 0, awaiting: false, decks: [], stats: null, view: "study", itemDeck: "", extraPrereqs: [], confirmResolve: null, mgen: 0, pgen: 0, saving: false, creating: false };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pretty = (s) => String(s).replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -117,15 +231,46 @@ function counters() {
   $("stat-session").textContent = total ? `This session: ${total} reviewed · ${T.good + T.easy} right · ${T.hard} close · ${T.again} missed` : "";
 }
 
+function openDlg(id) {
+  const d = $(id);
+  if (d.open) return;
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+}
+
+function closeDlg(id) {
+  const d = $(id);
+  if (d.close) d.close(); else d.removeAttribute("open");
+}
+
+function askConfirm(title, text) {
+  return new Promise((resolve) => {
+    S.confirmResolve = resolve;
+    $("cf-title").textContent = title;
+    $("cf-text").textContent = text;
+    openDlg("dlg-confirm");
+  });
+}
+
+function settleConfirm(value) {
+  closeDlg("dlg-confirm");
+  const r = S.confirmResolve;
+  S.confirmResolve = null;
+  if (r) r(value);
+}
+
 async function overview() {
   const o = await api("/api/overview");
-  if (o.error) { console.error(o.error); say("Couldn't load your cards. Please refresh the page and try again.", "bad"); return; }
+  if (o.error) { console.error(o.error); say("Couldn't load your cards. Please refresh the page and try again.", "bad"); return false; }
+  S.decks = o.decks;
+  S.stats = o.stats;
   const sel = $("deck");
   const prev = sel.value;
   sel.innerHTML = '<option value="">All decks</option>' + o.decks.map((d) => `<option value="${esc(d.deck)}">${esc(pretty(d.deck))} (${d.due} ready)</option>`).join("");
   sel.value = prev;
   if (sel.selectedIndex < 0) sel.selectedIndex = 0;
   $("stat-decks").textContent = `${o.stats.items} cards · ${o.stats.due} ready now · ${o.stats.studied} studied`;
+  if (S.view === "manage") refreshManage();
+  return true;
 }
 
 async function session() {
@@ -270,9 +415,222 @@ function finish(r) {
   S.timer = setTimeout(show, 1000);
 }
 
+function switchView(v) {
+  S.view = v;
+  $("view-study").classList.toggle("hidden", v !== "study");
+  $("view-manage").classList.toggle("hidden", v !== "manage");
+  $("tab-study").classList.toggle("on", v === "study");
+  $("tab-manage").classList.toggle("on", v === "manage");
+  if (v === "manage") refreshManage();
+}
+
+async function refreshManage() {
+  $("m-err").textContent = "";
+  const sel = $("mdeck");
+  const prev = S.itemDeck || sel.value;
+  sel.innerHTML = S.decks.length
+    ? S.decks.map((d) => `<option value="${esc(d.deck)}">${esc(pretty(d.deck))} (${d.items} card${d.items === 1 ? "" : "s"})</option>`).join("")
+    : '<option value="">No decks yet</option>';
+  if (prev && S.decks.some((d) => d.deck === prev)) sel.value = prev; else sel.selectedIndex = 0;
+  S.itemDeck = sel.value;
+  await loadCards();
+}
+
+async function loadCards() {
+  S.mgen += 1;
+  const gen = S.mgen;
+  const deck = $("mdeck").value;
+  const box = $("mitems");
+  box.innerHTML = "";
+  if (!deck) { box.innerHTML = '<div class="empty">No decks yet. Create one with “New deck”.</div>'; return; }
+  const data = await api("/api/deck/items?deck=" + encodeURIComponent(deck));
+  if (gen !== S.mgen) return;
+  box.innerHTML = "";
+  if (data.error) { box.innerHTML = `<div class="empty">${esc(data.error)}</div>`; return; }
+  if (!data.items.length) { box.innerHTML = '<div class="empty">This deck has no cards yet. Use “Add card”.</div>'; return; }
+  for (const it of data.items) {
+    const row = document.createElement("div");
+    row.className = "mrow";
+    const bits = [
+      `<span class="chip">${it.tier === 1 ? "Foundation" : "Concept"}</span>`,
+      `<span class="chip">${it.mode === "self" ? "Self-check" : "Auto-check"}</span>`,
+    ];
+    if (it.tier === 2) bits.push(`<span class="chip">${it.locked_by.length ? "Locked" : "Open"}</span>`);
+    row.innerHTML = `<div class="mtext"><div class="mprompt">${esc(it.prompt)}</div><div class="mmeta">${bits.join("")}</div></div>`;
+    const acts = document.createElement("div");
+    acts.className = "macts";
+    const bEdit = document.createElement("button");
+    bEdit.className = "ghost";
+    bEdit.textContent = "Edit";
+    bEdit.onclick = () => openItemDlg(deck, it);
+    const bDel = document.createElement("button");
+    bDel.className = "ghost danger";
+    bDel.textContent = "Delete";
+    bDel.onclick = () => deleteCard(it);
+    acts.appendChild(bEdit);
+    acts.appendChild(bDel);
+    row.appendChild(acts);
+    box.appendChild(row);
+  }
+}
+
+function syncTier() {
+  $("it-prereq-wrap").style.display = $("it-tier").value === "2" ? "" : "none";
+}
+
+async function openItemDlg(deck, item) {
+  S.itemDeck = deck;
+  S.extraPrereqs = [];
+  $("it-title").textContent = item ? "Edit card" : "Add card";
+  $("it-id").value = item ? item.id : "";
+  $("it-prompt").value = item ? item.prompt : "";
+  $("it-answer").value = item ? item.answer : "";
+  $("it-tier").value = item ? String(item.tier) : "1";
+  $("it-mode").value = item ? item.mode : "self";
+  $("it-err").textContent = "";
+  $("it-prereqs").innerHTML = "";
+  $("it-save").disabled = true;
+  syncTier();
+  openDlg("dlg-item");
+  $("it-prompt").focus();
+  await buildPrereqList(item);
+}
+
+async function buildPrereqList(item) {
+  S.pgen += 1;
+  const gen = S.pgen;
+  const deck = S.itemDeck;
+  const box = $("it-prereqs");
+  box.innerHTML = "";
+  const data = await api("/api/deck/items?deck=" + encodeURIComponent(deck));
+  if (gen !== S.pgen) return;
+  if (data.error) { $("it-err").textContent = data.error; $("it-save").disabled = true; return; }
+  $("it-save").disabled = false;
+  const found = (data.items || []).filter((x) => x.tier === 1 && (!item || x.id !== item.id));
+  const chosen = new Set(item ? item.prereqs : []);
+  const ids = new Set(found.map((x) => x.id));
+  S.extraPrereqs = (item ? item.prereqs : []).filter((p) => !ids.has(p));
+  if (!found.length) {
+    box.innerHTML = '<span class="dimword">No foundations in this deck yet.</span>';
+    return;
+  }
+  for (const f of found) {
+    const lab = document.createElement("label");
+    lab.className = "pchk";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = f.id;
+    cb.checked = chosen.has(f.id);
+    const sp = document.createElement("span");
+    sp.textContent = f.prompt;
+    lab.appendChild(cb);
+    lab.appendChild(sp);
+    box.appendChild(lab);
+  }
+}
+
+async function saveItem() {
+  if (S.saving) return;
+  S.saving = true;
+  try {
+    const tier = Number($("it-tier").value);
+    const prereqs = tier === 1 ? [] : Array.from(document.querySelectorAll("#it-prereqs input:checked")).map((c) => c.value).concat(S.extraPrereqs);
+    const body = {
+      id: $("it-id").value || undefined,
+      deck: S.itemDeck,
+      prompt: $("it-prompt").value,
+      answer: $("it-answer").value,
+      tier,
+      mode: $("it-mode").value,
+      prereqs,
+    };
+    const r = await api("/api/item/save", body);
+    if (r.error) { $("it-err").textContent = r.error; return; }
+    closeDlg("dlg-item");
+    await overview();
+    await refreshManage();
+  } finally { S.saving = false; }
+}
+
+async function deleteCard(it) {
+  const ok = await askConfirm("Delete card?", `This removes the card and its review history. This cannot be undone.\n\n${it.prompt}`);
+  if (!ok) return;
+  const r = await api("/api/item/delete", { id: it.id });
+  if (r.error) { $("m-err").textContent = r.error; return; }
+  await overview();
+  await refreshManage();
+}
+
+async function deleteDeck() {
+  const deck = $("mdeck").value;
+  if (!deck) return;
+  const ok = await askConfirm("Delete deck?", `This removes “${pretty(deck)}”, all its cards and their review history. This cannot be undone.`);
+  if (!ok) return;
+  const r = await api("/api/deck/delete", { deck });
+  if (r.error) { $("m-err").textContent = r.error; return; }
+  if ($("deck").value === deck) $("deck").value = "";
+  S.itemDeck = "";
+  await overview();
+  await refreshManage();
+}
+
+function openNewDeck() {
+  $("nd-name").value = "";
+  $("nd-err").textContent = "";
+  openDlg("dlg-newdeck");
+  $("nd-name").focus();
+}
+
+async function createDeck() {
+  if (S.creating) return;
+  S.creating = true;
+  try {
+    const r = await api("/api/deck/create", { name: $("nd-name").value });
+    if (r.error) { $("nd-err").textContent = r.error; return; }
+    closeDlg("dlg-newdeck");
+    S.itemDeck = r.deck;
+    await overview();
+    switchView("manage");
+    await refreshManage();
+    await loadCards();
+    openItemDlg(r.deck, null);
+  } finally { S.creating = false; }
+}
+
+function addWelcomeButton(list, label, due, deck) {
+  const b = document.createElement("button");
+  b.className = "wdeck";
+  const l = document.createElement("span");
+  l.textContent = label;
+  const d = document.createElement("span");
+  d.className = "wdue";
+  d.textContent = `${due} ready`;
+  b.appendChild(l);
+  b.appendChild(d);
+  b.onclick = () => { $("deck").value = deck; closeDlg("dlg-welcome"); switchView("study"); session(); };
+  list.appendChild(b);
+}
+
+function showWelcome() {
+  const list = $("welcome-list");
+  list.innerHTML = "";
+  if (!S.decks.length) {
+    const p = document.createElement("p");
+    p.className = "dimword";
+    p.textContent = "No decks yet. Create one to get started.";
+    list.appendChild(p);
+  } else {
+    for (const d of S.decks) addWelcomeButton(list, pretty(d.deck), d.due, d.deck);
+    if (S.decks.length > 1) addWelcomeButton(list, "All decks", S.stats.due, "");
+  }
+  openDlg("dlg-welcome");
+}
+
 $("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); recall(); } });
 document.addEventListener("keydown", (e) => {
   if (!S.awaiting || S.busy) return;
+  if (S.view !== "study") return;
+  if (document.querySelector("dialog[open]")) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = e.target && e.target.tagName ? e.target.tagName : "";
   if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
@@ -280,12 +638,30 @@ document.addEventListener("keydown", (e) => {
   const g = map[String(e.key).toLowerCase()];
   if (g) { e.preventDefault(); grade(g); }
 });
+$("tab-study").onclick = () => switchView("study");
+$("tab-manage").onclick = () => switchView("manage");
 $("reload").onclick = async () => { await session(); await overview(); };
 $("deck").onchange = session;
 $("cram").onchange = session;
 $("unlock").onchange = session;
+$("welcome-new").onclick = () => { closeDlg("dlg-welcome"); openNewDeck(); };
+$("welcome-close").onclick = () => closeDlg("dlg-welcome");
+$("nd-create").onclick = createDeck;
+$("nd-cancel").onclick = () => closeDlg("dlg-newdeck");
+$("nd-name").addEventListener("keydown", (e) => { if (e.key === "Enter") createDeck(); });
+$("it-save").onclick = saveItem;
+$("it-cancel").onclick = () => closeDlg("dlg-item");
+$("it-tier").addEventListener("change", syncTier);
+$("cf-ok").onclick = () => settleConfirm(true);
+$("cf-cancel").onclick = () => settleConfirm(false);
+$("dlg-confirm").addEventListener("cancel", (e) => { e.preventDefault(); settleConfirm(false); });
+$("mdeck").onchange = () => { S.itemDeck = $("mdeck").value; loadCards(); };
+$("madd").onclick = () => { const d = $("mdeck").value; if (!d) openNewDeck(); else openItemDlg(d, null); };
+$("mnewdeck").onclick = openNewDeck;
+$("mdeldeck").onclick = deleteDeck;
+$("mstudy").onclick = () => { const d = $("mdeck").value; if (!d) return; $("deck").value = d; switchView("study"); session(); };
 
-(async () => { await overview(); await session(); })();
+(async () => { if (await overview()) showWelcome(); })();
 </script>
 </body>
 </html>

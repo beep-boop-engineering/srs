@@ -50,6 +50,8 @@ class Handler(BaseHTTPRequestHandler):
                     unlock_all=q.get("unlock") == "1",
                 )
                 self._json({"queue": queue, "locked": locked})
+            elif url.path == "/api/deck/items":
+                self._json({"items": service.deck_items(store, q.get("deck") or "")})
             else:
                 self._json({"error": "not found"}, 404)
         except Exception as exc:
@@ -58,14 +60,29 @@ class Handler(BaseHTTPRequestHandler):
             close_all()
 
     def do_POST(self) -> None:
-        if urlparse(self.path).path != "/api/review":
+        path = urlparse(self.path).path
+        known = ("/api/review", "/api/deck/create", "/api/deck/delete", "/api/item/save", "/api/item/delete")
+        if path not in known:
             self._json({"error": "not found"}, 404)
+            return
+        ctype = self.headers.get("Content-Type", "").lower()
+        if not ctype.startswith("application/json"):
+            self._json({"error": "unsupported content type"}, 415)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(size) or b"{}")
             store = Store(self.server.db)
-            self._json(service.submit(store, str(body.get("id", "")), str(body.get("response", "")), body.get("grade")))
+            if path == "/api/review":
+                self._json(service.submit(store, str(body.get("id") or ""), str(body.get("response") or ""), body.get("grade")))
+            elif path == "/api/deck/create":
+                self._json(service.create_deck(store, str(body.get("name") or "")))
+            elif path == "/api/deck/delete":
+                self._json(service.delete_deck(store, str(body.get("deck") or "")))
+            elif path == "/api/item/save":
+                self._json(service.save_item(store, body))
+            elif path == "/api/item/delete":
+                self._json(service.delete_item(store, str(body.get("id") or "")))
         except Exception as exc:
             self._json({"error": str(exc)}, 400)
         finally:

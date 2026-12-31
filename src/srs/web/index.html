@@ -3,46 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>srs — study</title>
+<title>srs · study</title>
 <style>
-:root{--bg:#0e1116;--panel:#161b24;--line:#2a3140;--fg:#e7eaf0;--dim:#8791a5;--acc:#57a7ff;--ok:#45c07c;--warn:#e3b341;--bad:#f06565}
+:root{--bg:#0b0e14;--bg2:#111624;--panel:#151b2b;--panel2:#1b2233;--line:#252d44;--fg:#e8ecf6;--dim:#8a94ad;--acc:#7aa2ff;--acc2:#5b7dff;--ok:#4cc38a;--warn:#e5b567;--bad:#ef6f6f;--radius:14px}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column}
-header{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font-size:15px;margin:0 12px 0 0;color:var(--acc);letter-spacing:.5px}
-select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+html,body{height:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#1a2340 0%,var(--bg) 60%);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(17,22,36,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:.5px;color:var(--acc)}
+.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}
+.field{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}
+select,button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;transition:border-color .15s,background .15s}
 select:hover,button:hover{border-color:var(--acc)}
-label.tog{color:var(--dim);display:flex;gap:6px;align-items:center;cursor:pointer}
-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:min(760px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 26px}
-.meta{color:var(--dim);font-size:12px;display:flex;gap:10px;margin-bottom:10px;min-height:20px}
-.tag{padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
-.prompt{font-size:17px;white-space:pre-wrap;margin:6px 0 18px}
-#answer{width:100%;font:inherit;color:var(--fg);background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none}
-#answer:focus{border-color:var(--acc)}
-.verdict{margin-top:14px}
-.verdict.ok{color:var(--ok)}.verdict.warn{color:var(--warn)}.verdict.bad{color:var(--bad)}.verdict.dim{color:var(--dim)}
-.answer{margin-top:8px;padding:10px 12px;border-left:3px solid var(--acc);background:#0b0e13;border-radius:0 6px 6px 0;color:var(--fg)}
-.grades{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.grades button{flex:1;padding:10px;min-width:110px}
-footer{display:flex;gap:18px;padding:10px 20px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+button.primary{background:linear-gradient(180deg,var(--acc),var(--acc2));border-color:transparent;color:#0b0e14;font-weight:600}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--dim)}
+button.ghost:hover{color:var(--fg)}
+.tog{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;cursor:pointer;user-select:none}
+.tog input{accent-color:var(--acc)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 18px}
+.card{width:min(720px,100%);background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.chip.fresh{color:var(--acc);border-color:var(--acc)}
+.count{font-size:12px;color:var(--dim)}
+.progress{height:6px;background:#0d1220;border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s ease}
+.prompt{font-size:20px;line-height:1.5;margin:0 0 18px;white-space:pre-wrap}
+#answer{width:100%;font:inherit;font-size:16px;color:var(--fg);background:#0c101b;border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+#answer:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(122,162,255,.15)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.feedback{margin-top:16px;font-weight:600;min-height:22px}
+.feedback.ok{color:var(--ok)}.feedback.warn{color:var(--warn)}.feedback.bad{color:var(--bad)}.feedback.dim{color:var(--dim)}
+.reveal{margin-top:8px;padding:0 14px;border-left:3px solid var(--acc);background:#0c101b;border-radius:0 8px 8px 0;color:var(--fg);max-height:0;overflow:hidden;transition:max-height .2s ease,padding .2s ease}
+.reveal.show{max-height:400px;padding:12px 14px}
+.grades{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.grade{flex:1;min-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px}
+.grade .gw{font-weight:600}
+.grade .gi{font-size:12px;color:var(--dim)}
+.grade.again:hover{border-color:var(--bad)}.grade.hard:hover{border-color:var(--warn)}
+.grade.good:hover{border-color:var(--ok)}.grade.easy:hover{border-color:var(--acc)}
+footer{display:flex;justify-content:space-between;gap:16px;padding:12px 22px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;flex-wrap:wrap}
+@media (max-width:560px){.prompt{font-size:18px}.card{padding:18px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>srs</h1>
-  <select id="deck"></select>
-  <label class="tog"><input type="checkbox" id="cram"> cram</label>
-  <label class="tog"><input type="checkbox" id="unlock"> unlock-all</label>
-  <button id="reload">new session</button>
+<header class="topbar">
+  <div class="brand">srs</div>
+  <div class="controls">
+    <label class="field"><span>Deck</span><select id="deck"></select></label>
+    <label class="tog" title="Study cards even when they aren't ready for review yet"><input type="checkbox" id="cram"><span>Practice all</span></label>
+    <label class="tog" title="Include concepts before you've mastered their foundations"><input type="checkbox" id="unlock"><span>Show locked</span></label>
+    <button id="reload" class="ghost">New session</button>
+  </div>
 </header>
 <main>
   <section class="card">
-    <div class="meta" id="meta"></div>
-    <div class="prompt" id="prompt">loading…</div>
-    <input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="recall…">
-    <div class="verdict" id="verdict"></div>
-    <div id="actions"></div>
+    <div class="cardtop">
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="progress"><div id="fill"></div></div>
+    <div class="prompt" id="prompt">Loading…</div>
+    <input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="Type the answer from memory…" aria-label="Your answer" disabled>
+    <div class="actions" id="actions"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="reveal" id="reveal"></div>
   </section>
 </main>
 <footer>
@@ -52,56 +79,88 @@ footer{display:flex;gap:18px;padding:10px 20px;border-top:1px solid var(--line);
 <script>
 const $ = (id) => document.getElementById(id);
 const T = { again: 0, hard: 0, good: 0, easy: 0 };
-const S = { queue: [], i: 0, restate: {}, response: "", busy: false, gen: 0, timer: 0 };
+const S = { queue: [], i: 0, restate: {}, response: "", busy: false, gen: 0, timer: 0, awaiting: false };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pretty = (s) => String(s).replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const api = (path, body) => fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined)
   .then((r) => r.json())
   .catch((e) => ({ error: String(e) }));
 
-function setVerdict(text, cls) {
-  const el = $("verdict");
-  el.className = "verdict" + (cls ? " " + cls : "");
+const WORDS = { again: "Missed", hard: "Close", good: "Got it", easy: "Too easy" };
+const VERDICT = { "exact match": ["Spot on", "ok"], "close": ["Close", "warn"], "differs": ["Not quite", "bad"] };
+
+function nice(span) {
+  const m = /^(\d+(?:\.\d+)?)(m|d|mo|y)$/.exec(String(span));
+  if (!m) return span;
+  const n = Number(m[1]);
+  if (m[2] === "m") return `${n} min`;
+  if (m[2] === "d") return n === 1 ? "1 day" : `${n} days`;
+  if (m[2] === "mo") return n === 1 ? "1 month" : `${n} months`;
+  return n === 1 ? "1 year" : `${n} years`;
+}
+
+function say(text, cls) {
+  const el = $("feedback");
+  el.className = "feedback" + (cls ? " " + cls : "");
   el.textContent = text || "";
 }
 
-function footer() {
+function reveal(text) {
+  const el = $("reveal");
+  el.textContent = text || "";
+  el.className = "reveal" + (text ? " show" : "");
+}
+
+function counters() {
   const total = T.again + T.hard + T.good + T.easy;
-  $("stat-session").textContent = `${S.i}/${S.queue.length} · reviewed ${total} · again ${T.again} · good ${T.good}`;
+  $("stat-session").textContent = total ? `This session: ${total} reviewed · ${T.good + T.easy} right · ${T.hard} close · ${T.again} missed` : "";
 }
 
 async function overview() {
   const o = await api("/api/overview");
-  if (o.error) { setVerdict("overview: " + o.error, "bad"); return; }
+  if (o.error) { console.error(o.error); say("Couldn't load your cards. Please refresh the page and try again.", "bad"); return; }
   const sel = $("deck");
   const prev = sel.value;
-  sel.innerHTML = '<option value="">all decks</option>' + o.decks.map((d) => `<option value="${esc(d.deck)}">${esc(d.deck)} (${d.items})</option>`).join("");
+  sel.innerHTML = '<option value="">All decks</option>' + o.decks.map((d) => `<option value="${esc(d.deck)}">${esc(pretty(d.deck))} (${d.due} ready)</option>`).join("");
   sel.value = prev;
   if (sel.selectedIndex < 0) sel.selectedIndex = 0;
-  $("stat-decks").textContent = `${o.stats.items} items · ${o.stats.due} due · ${o.stats.studied} studied`;
+  $("stat-decks").textContent = `${o.stats.items} cards · ${o.stats.due} ready now · ${o.stats.studied} studied`;
 }
 
 async function session() {
   S.gen += 1;
   const gen = S.gen;
   clearTimeout(S.timer);
+  S.awaiting = false;
+  S.busy = true;
+  $("actions").innerHTML = "";
+  $("chips").innerHTML = "";
+  $("count").textContent = "";
+  $("fill").style.width = "0%";
+  $("answer").value = "";
+  $("answer").disabled = true;
+  $("prompt").textContent = "Loading…";
+  reveal("");
+  say("", "");
   const q = new URLSearchParams({ limit: "20" });
   if ($("deck").value) q.set("deck", $("deck").value);
   if ($("cram").checked) q.set("cram", "1");
   if ($("unlock").checked) q.set("unlock", "1");
   const data = await api("/api/queue?" + q);
   if (gen !== S.gen) return;
-  $("actions").innerHTML = "";
-  $("answer").value = "";
-  if (data.error) { $("prompt").textContent = "queue error"; setVerdict(data.error, "bad"); $("answer").disabled = true; return; }
+  S.busy = false;
+  if (data.error) { console.error(data.error); $("prompt").textContent = "Something went wrong."; say("Please try again.", "bad"); return; }
   S.queue = data.queue; S.i = 0; S.restate = {};
   for (const k in T) T[k] = 0;
   if (!S.queue.length) {
-    $("meta").innerHTML = "";
-    $("prompt").textContent = data.locked ? `nothing due — ${data.locked} concept(s) locked` : "nothing due";
-    setVerdict("", "");
-    $("answer").disabled = true;
-    footer();
+    $("prompt").textContent = "You're all caught up!";
+    const locked = data.locked;
+    const tip = " Turn on Practice all to review anyway.";
+    if (locked === 1) say("1 concept is still locked. It unlocks once you master its foundation." + tip, "dim");
+    else if (locked > 1) say(`${locked} concepts are still locked. They unlock once you master their foundations.` + tip, "dim");
+    else say(tip.trim(), "dim");
+    counters();
     return;
   }
   $("answer").disabled = false;
@@ -112,77 +171,91 @@ function show() {
   if (S.i >= S.queue.length) return summary();
   const it = S.queue[S.i];
   S.response = "";
+  S.awaiting = false;
   $("answer").value = "";
   $("answer").disabled = false;
-  $("actions").innerHTML = "";
-  $("meta").innerHTML = `<span class="tag">${esc(it.deck)}</span><span class="tag">${it.tier === 1 ? "foundation" : "concept"}</span><span class="tag">${esc(it.mode)}</span><span class="tag">${it.seen ? "S=" + it.stability + "d" : "new"}</span>`;
+  $("actions").innerHTML = '<button id="check" class="primary">Check answer</button><button id="peek" class="ghost">Show answer</button>';
+  $("check").onclick = recall;
+  $("peek").onclick = () => { if (S.busy || S.awaiting) return; $("answer").value = "?"; recall(); };
+  $("chips").innerHTML = `<span class="chip ${it.seen ? "" : "fresh"}">${it.seen ? "Review" : "New"}</span><span class="chip">${it.tier === 1 ? "Foundation" : "Concept"}</span><span class="chip">${esc(pretty(it.deck))}</span>`;
+  $("count").textContent = `Card ${S.i + 1} of ${S.queue.length}`;
+  $("fill").style.width = Math.round((S.i / S.queue.length) * 100) + "%";
   $("prompt").textContent = it.prompt;
-  setVerdict("", "");
-  footer();
+  reveal("");
+  say("", "");
+  counters();
   $("answer").focus();
 }
 
 function summary() {
-  $("meta").innerHTML = "";
-  $("prompt").textContent = "session complete";
+  $("chips").innerHTML = "";
+  $("count").textContent = "";
+  $("fill").style.width = "100%";
   $("actions").innerHTML = "";
   $("answer").value = "";
   $("answer").disabled = true;
-  setVerdict(`reviewed ${S.i} · again ${T.again} · hard ${T.hard} · good ${T.good} · easy ${T.easy}`, "ok");
-  footer();
+  reveal("");
+  $("prompt").textContent = "Session complete";
+  const right = T.good + T.easy;
+  say(`You reviewed ${S.i} card${S.i === 1 ? "" : "s"}: ${right} right, ${T.hard} close, ${T.again} missed.`, "ok");
+  counters();
 }
 
 async function recall() {
-  if (S.busy || S.i >= S.queue.length) return;
+  if (S.busy || S.awaiting || S.i >= S.queue.length) return;
   const it = S.queue[S.i];
   const text = $("answer").value.trim();
-  if (!text) { setVerdict("type your recall, or ? to concede", "dim"); return; }
+  if (!text) { say("Type your answer, or press Show answer to reveal it.", "dim"); $("answer").focus(); return; }
   S.busy = true;
   const gen = S.gen;
   try {
     const r = await api("/api/review", { id: it.id, response: text });
     if (gen !== S.gen) return;
-    if (r.error) { setVerdict(r.error, "bad"); return; }
+    if (r.error) { console.error(r.error); say("Something went wrong. Please try again.", "bad"); return; }
     S.response = text;
     if (r.done) { finish(r); return; }
+    S.awaiting = true;
     $("answer").disabled = true;
-    setVerdict(r.verdict, r.suggestion === "good" ? "ok" : r.suggestion === "hard" ? "warn" : "bad");
-    const ans = document.createElement("div");
-    ans.className = "answer";
-    ans.textContent = r.answer;
-    $("verdict").appendChild(ans);
+    const v = VERDICT[r.verdict] || [r.verdict, ""];
+    say(v[0], v[1]);
+    reveal(r.answer);
     const box = document.createElement("div");
     box.className = "grades";
     for (const g of ["again", "hard", "good", "easy"]) {
       const b = document.createElement("button");
-      b.textContent = `${g} (${r.options[g]})`;
+      b.className = "grade " + g;
+      b.innerHTML = `<span class="gw">${WORDS[g]}</span><span class="gi">in ${esc(nice(r.options[g]))}</span>`;
       b.onclick = () => grade(g);
       box.appendChild(b);
     }
     $("actions").innerHTML = "";
     $("actions").appendChild(box);
-  } finally { S.busy = false; }
+  } finally { if (gen === S.gen) S.busy = false; }
 }
 
 async function grade(g) {
-  if (S.busy || S.i >= S.queue.length || !S.response) return;
+  if (S.busy || !S.awaiting || S.i >= S.queue.length || !S.response) return;
   S.busy = true;
   const gen = S.gen;
   try {
     const it = S.queue[S.i];
     const r = await api("/api/review", { id: it.id, response: S.response, grade: g });
     if (gen !== S.gen) return;
-    if (r.error) { setVerdict(r.error, "bad"); return; }
+    if (r.error) { console.error(r.error); say("Something went wrong. Please try again.", "bad"); return; }
     finish(r);
-  } finally { S.busy = false; }
+  } finally { if (gen === S.gen) S.busy = false; }
 }
 
 function finish(r) {
   const it = S.queue[S.i];
+  const self = S.awaiting;
+  S.awaiting = false;
   T[r.grade] = (T[r.grade] || 0) + 1;
   const cls = r.grade === "good" || r.grade === "easy" ? "ok" : r.grade === "hard" ? "warn" : "bad";
-  if (r.grade === "good" || r.grade === "easy") setVerdict(r.grade, cls);
-  else setVerdict(`${r.grade} — ${r.answer}`, cls);
+  if (self) say(WORDS[r.grade], cls);
+  else if (r.grade === "good" || r.grade === "easy") say("Correct", "ok");
+  else if (r.grade === "hard") { say("Close", "warn"); reveal(r.answer); }
+  else { say("Not quite", "bad"); reveal(r.answer); }
   if (r.requeue) {
     const n = (S.restate[it.id] || 0) + 1;
     S.restate[it.id] = n;
@@ -193,12 +266,21 @@ function finish(r) {
   S.i++;
   $("actions").innerHTML = "";
   $("answer").disabled = true;
-  footer();
-  S.timer = setTimeout(show, 900);
+  counters();
+  S.timer = setTimeout(show, 1000);
 }
 
-$("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") recall(); });
-$("reload").onclick = async () => { await overview(); await session(); };
+$("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); recall(); } });
+document.addEventListener("keydown", (e) => {
+  if (!S.awaiting || S.busy) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target && e.target.tagName ? e.target.tagName : "";
+  if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+  const map = { a: "again", h: "hard", g: "good", e: "easy" };
+  const g = map[String(e.key).toLowerCase()];
+  if (g) { e.preventDefault(); grade(g); }
+});
+$("reload").onclick = async () => { await session(); await overview(); };
 $("deck").onchange = session;
 $("cram").onchange = session;
 $("unlock").onchange = session;
